@@ -9,6 +9,7 @@
 - `extensions/footer/` — 自定义 footer（进度条 + 模型信息）
 - `extensions/theme/` — 同步系统外观模式到 pi 主题
 - `extensions/task/` — 通用任务追踪工具
+- `extensions/soul/` — 派蒙人格扩展
 - `extensions/format/` — 自动格式化扩展，edit/write 工具修改文件后自动调用对应 formatter
 - `extensions/web/` — 网络内容获取扩展（fetch + search），全局可用
 - `themes/` — pi 主题，JSON 格式

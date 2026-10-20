@@ -59,6 +59,10 @@ pi/
 - 状态存储在 session 的 tool result details 中，通过分支历史重建（支持 undo/redo）
 - 自定义渲染：调用摘要和结果展示均带主题颜色
 
+### soul
+
+以《原神》派蒙的性格与语气陪伴聊天、研究和编写代码。
+
 ### format
 
 自动格式化扩展，监听 `tool_result` 事件，当 `edit`/`write` 工具成功修改文件后，根据文件扩展名调用对应 formatter：
