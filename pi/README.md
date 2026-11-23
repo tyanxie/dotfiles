@@ -16,9 +16,6 @@ pi/
 │   │   └── index.ts
 │   ├── theme/                  # 同步系统外观模式到 pi 主题
 │   │   └── index.ts
-│   ├── task/                   # 通用任务追踪工具
-│   │   ├── core.ts             # 纯逻辑（不依赖 pi API）
-│   │   └── index.ts
 │   ├── format/                 # 自动格式化（edit/write 后触发）
 │   │   └── index.ts
 └── themes/                     # 主题
@@ -50,14 +47,6 @@ pi/
 ### theme
 
 通过 [dotfiles-daemon](../daemon) 同步系统外观模式。daemon 检测系统外观（macOS / Linux）并将结果（1=light, 2=dark）写入 `~/.dotfiles-daemon-appearance`，扩展通过 `fs.watch` 监听该文件变化，自动在 Catppuccin Latte 和 Mocha 之间切换主题。
-
-### task
-
-通用任务追踪工具，注册 `task` 自定义 tool 供 LLM 调用。支持 `init`、`update`、`status`、`clear` 四种操作。
-
-- TUI widget 常驻显示完整任务列表和进度
-- 状态存储在 session 的 tool result details 中，通过分支历史重建（支持 undo/redo）
-- 自定义渲染：调用摘要和结果展示均带主题颜色
 
 ### soul
 

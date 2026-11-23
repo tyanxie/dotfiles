@@ -8,7 +8,6 @@
 - `extensions/header/` — 自定义启动 header（ASCII art + 快捷提示）
 - `extensions/footer/` — 自定义 footer（进度条 + 模型信息）
 - `extensions/theme/` — 同步系统外观模式到 pi 主题
-- `extensions/task/` — 通用任务追踪工具
 - `extensions/soul/` — 派蒙人格扩展
 - `extensions/format/` — 自动格式化扩展，edit/write 工具修改文件后自动调用对应 formatter
 - `extensions/web/` — 网络内容获取扩展（fetch + search），全局可用
@@ -46,7 +45,7 @@
 - 通过 `pi.registerTool()` 注册自定义 tool，使用 TypeBox 定义参数 schema
 - 纯逻辑抽取到独立文件（如 `core.ts`），不依赖 pi API，方便测试
 - `pi.registerTool()` 的类型定义与 `@sinclair/typebox` 的 `Type.Optional(StringEnum(...))` 存在类型不兼容，可用 `Type.Union(Type.Literal(...))` 替代
-- tool 状态通过 `details` 字段存储在 session 中，通过 `reconstructFromBranch()` 从 session 历史重建
+- 需要持久化的 tool 状态通过 `details` 字段存储在 session 中，并从 session 历史重建
 - 支持 `renderCall` / `renderResult` 自定义 TUI 渲染
 - 支持 `ctx.ui.setWidget()` 注册常驻 widget
 
