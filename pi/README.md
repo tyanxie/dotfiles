@@ -52,6 +52,22 @@ pi/
 
 以《原神》派蒙的性格与语气陪伴聊天、研究和编写代码。
 
+### auto-session-name
+
+根据对话的整体任务自动生成和更新 Pi 原生 session name，默认使用当前会话模型，不阻塞主任务。
+
+- 首次任务结束后生成名称；长任务运行 60 秒后在后台生成
+- 此后每新增 3 条用户消息检查整体主题，跟进步骤不改名，开始独立任务时更新
+- 名称以 8–10 个中文字为目标，最多 24 个显示列宽（约 12 个中文字），英文与中文按列宽混合计算
+- 结合最初 3 轮与最近 9 轮的有限用户与助手文本判断整体目标，不包含工具输出、thinking、图片或系统上下文
+- 已有手动或其他扩展设置的名称不会自动覆盖；模型不可用或请求失败时保留原名称，不切换 provider
+- `/auto-session-name`：查看当前模型、名称管理状态及配置路径
+- `/auto-session-name model`：选择命名模型；也可使用 `/auto-session-name model provider/model` 直接指定
+- `/auto-session-name model current`：恢复使用当前会话模型
+- `/auto-session-name refresh`：立即重新生成名称，替换外部设置的名称前会确认
+
+配置通过 Pi 的 `getAgentDir()` 定位，默认保存于 `~/.pi/agent/auto-session-name.json`。无需创建配置即可使用；选择模型后扩展自动保存，其他 Pi 实例在下次命名时读取。命名请求超时为 30 秒，额外模型费用或额度消耗由所选 provider 决定。
+
 ### format
 
 自动格式化扩展，监听 `tool_result` 事件，当 `edit`/`write` 工具成功修改文件后，根据文件扩展名调用对应 formatter：
