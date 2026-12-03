@@ -22,8 +22,14 @@ local function get_root(fname)
   return vim.fs.root(fname, "go.work") or vim.fs.root(fname, "go.mod") or vim.fs.root(fname, ".git")
 end
 
+-- 保留 Neovim 默认的客户端能力，在此基础上扩展 Go 专用能力
+local capabilities = vim.lsp.protocol.make_client_capabilities()
+-- gopls v0.24.0 起只返回客户端声明支持的 modifier，需显式支持格式化占位符
+table.insert(capabilities.textDocument.semanticTokens.tokenModifiers, "format")
+
 return {
   cmd = { "gopls" },
+  capabilities = capabilities,
   filetypes = { "go", "gomod", "gowork", "gotmpl" },
   root_dir = function(bufnr, on_dir)
     local fname = vim.api.nvim_buf_get_name(bufnr)
