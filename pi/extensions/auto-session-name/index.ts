@@ -19,20 +19,19 @@ import {
 
 const STATE_TYPE = "auto-session-name";
 const UPDATE_INTERVAL = 3;
-const ACTIVE_DELAY_MS = 60_000;
 
 export default function (pi: ExtensionAPI) {
   const configPath = join(getAgentDir(), "auto-session-name.json");
   let state: NamingState | undefined;
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  let pendingGeneration: ReturnType<typeof setImmediate> | undefined;
   let request: AbortController | undefined;
   let stopped = false;
   let applyingName: string | undefined;
   let failedUserEntryId: string | undefined;
 
   function cancel(): void {
-    if (timer) clearTimeout(timer);
-    timer = undefined;
+    if (pendingGeneration) clearImmediate(pendingGeneration);
+    pendingGeneration = undefined;
     request?.abort();
     request = undefined;
   }
@@ -203,31 +202,20 @@ export default function (pi: ExtensionAPI) {
     }
   }
 
-  function schedule(ctx: ExtensionContext): void {
-    if (stopped || timer || request || !namingCandidate(ctx, false)) return;
-    timer = setTimeout(() => {
-      timer = undefined;
-      void generate(ctx);
-    }, ACTIVE_DELAY_MS);
-  }
-
   pi.on("session_start", (_event, ctx) => {
     stopped = false;
     restore(ctx);
   });
   pi.on("session_tree", (_event, ctx) => restore(ctx));
-  pi.on("agent_start", (_event, ctx) => schedule(ctx));
   pi.on("message_end", (event, ctx) => {
     if (event.message.role !== "user") return;
     // 新请求出现时取消旧摘录的命名，避免较晚完成的旧结果覆盖近期主题
     cancel();
-    schedule(ctx);
-  });
-  pi.on("agent_settled", (event, ctx) => {
-    if (timer) clearTimeout(timer);
-    timer = undefined;
-    if (event.aborted) cancel();
-    else void generate(ctx);
+    // message_end 回调先于消息持久化，下一次事件循环再读取包含当前消息的分支
+    pendingGeneration = setImmediate(() => {
+      pendingGeneration = undefined;
+      void generate(ctx);
+    });
   });
   pi.on("session_info_changed", (event) => {
     if (applyingName !== undefined && event.name === applyingName) {
