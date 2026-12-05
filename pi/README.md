@@ -54,19 +54,16 @@ pi/
 
 ### auto-session-name
 
-根据对话的整体任务自动生成和更新 Pi 原生 session name，默认使用当前会话模型，不阻塞主任务。
+根据当前主要工作主题自动生成和更新 session name，在后台调用模型，不阻塞主对话。
 
-- 首条用户消息进入会话后立即在后台生成名称，不等待主任务结束
-- 此后每新增 3 条用户消息，在消息进入会话后立即在后台检查整体主题，跟进步骤不改名，开始独立任务时更新
-- 名称以 8–10 个中文字为目标，最多 24 个显示列宽（约 12 个中文字），英文与中文按列宽混合计算
-- 结合最初 3 轮与最近 9 轮的有限用户与助手文本判断整体目标，不包含工具输出、thinking、图片或系统上下文
-- 已有手动或其他扩展设置的名称不会自动覆盖；模型不可用或请求失败时保留原名称，不切换 provider
-- `/auto-session-name`：查看当前模型、名称管理状态及配置路径
-- `/auto-session-name model`：选择命名模型；也可使用 `/auto-session-name model provider/model` 直接指定
-- `/auto-session-name model current`：恢复使用当前会话模型
-- `/auto-session-name refresh`：立即重新生成名称，替换外部设置的名称前会确认
+- 首条用户消息进入会话后立即命名，此后每新增 3 条用户消息重新评估
+- 最近 3 轮为当前重点，早期与其余近期对话作为背景；长文本保留首尾
+- 明确切换工作主题时更新名称，普通追问和细节调整保持名称；不自动覆盖手动或其他扩展设置的名称
+- 中文标题以 8–10 个字为目标，最多 24 个显示列宽
 
-配置通过 Pi 的 `getAgentDir()` 定位，默认保存于 `~/.pi/agent/auto-session-name.json`。无需创建配置即可使用；选择模型后扩展自动保存，其他 Pi 实例在下次命名时读取。命名请求超时为 30 秒，额外模型费用或额度消耗由所选 provider 决定。
+使用 `/auto-session-name` 查看状态，`/auto-session-name model [provider/model|current]` 选择模型，`/auto-session-name refresh` 立即重新命名。
+
+默认使用当前会话模型；选择模型后配置保存至 Pi agent 目录下的 `auto-session-name.json`（默认 `~/.pi/agent/`）。命名调用会额外消耗模型额度。
 
 ### format
 

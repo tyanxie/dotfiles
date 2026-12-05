@@ -8,6 +8,7 @@ import {
   type SessionEntry,
 } from "@earendil-works/pi-coding-agent";
 import {
+  excerptText,
   namingPrompt,
   normalizeTitle,
   parseConfig,
@@ -86,13 +87,14 @@ export default function (pi: ExtensionAPI) {
     branch: SessionEntry[],
     userEntryIds: string[],
   ): string {
-    // 初始请求保留整体目标，近期九轮识别真正的任务切换；只提取有限正文
+    // 最近三轮突出当前目标，其余摘录只提供背景，避免旧主题淹没新请求
     const selectedUsers = new Set([
       ...userEntryIds.slice(0, 3),
       ...userEntryIds.slice(-9),
     ]);
     const recentUsers = new Set(userEntryIds.slice(-9));
-    const rounds: { user: string; assistant: string; recent: boolean }[] = [];
+    const focusUsers = new Set(userEntryIds.slice(-3));
+    const rounds: { user: string; assistant: string; label: string }[] = [];
     let round: (typeof rounds)[number] | undefined;
     for (const entry of branch) {
       if (entry.type !== "message") continue;
@@ -101,20 +103,21 @@ export default function (pi: ExtensionAPI) {
       if (entry.message.role === "user") {
         round = selectedUsers.has(entry.id)
           ? {
-              user: readText(entry.message.content)
-                .replace(/\s+/g, " ")
-                .trim()
-                .slice(0, 600),
+              user: excerptText(
+                entry.message.content,
+                focusUsers.has(entry.id) ? 1000 : 400,
+              ),
               assistant: "",
-              recent: recentUsers.has(entry.id),
+              label: focusUsers.has(entry.id)
+                ? "当前重点"
+                : recentUsers.has(entry.id)
+                  ? "近期背景"
+                  : "早期背景",
             }
           : undefined;
         if (round) rounds.push(round);
       } else if (round) {
-        const text = readText(entry.message.content)
-          .replace(/\s+/g, " ")
-          .trim()
-          .slice(0, 400);
+        const text = excerptText(entry.message.content, 400);
         if (text)
           round.assistant = `${round.assistant}\n${text}`.trim().slice(-400);
       }
@@ -122,7 +125,7 @@ export default function (pi: ExtensionAPI) {
     return rounds
       .map(
         (round) =>
-          `[${round.recent ? "近期对话" : "早期目标"}] 用户：${round.user}\n助手：${round.assistant}`,
+          `[${round.label}] 用户：${round.user}\n助手：${round.assistant}`,
       )
       .join("\n");
   }
